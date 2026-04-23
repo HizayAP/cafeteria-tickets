@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Tickets Cafetería</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Control de Tickets</h1>
+      <p>Captura diaria de ingresos por tipo de consumo</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Ingresar ticket</h2>
+
+      <form id="ticketForm" autocomplete="off">
+        <input type="hidden" id="editId" value="" />
+
+        <div class="form-grid">
+          <label>
+            Fecha
+            <input type="date" id="fecha" required />
+          </label>
+
+          <label>
+            Monto del ticket
+            <input type="number" id="monto" min="0" step="0.01" placeholder="Ej. 85.00" required />
+          </label>
+        </div>
+
+        <fieldset class="tipo-box">
+          <legend>Tipo de ingreso</legend>
+
+          <label><input type="radio" name="tipo" value="desayuno" required /> Desayuno</label>
+          <label><input type="radio" name="tipo" value="menu" /> Menú</label>
+          <label><input type="radio" name="tipo" value="combo" /> Combo</label>
+          <label><input type="radio" name="tipo" value="carta" /> Carta</label>
+          <label><input type="radio" name="tipo" value="uber" /> Uber</label>
+          <label><input type="radio" name="tipo" value="didi" /> Didi</label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" id="submitBtn">Ingresar</button>
+          <button type="button" id="cancelEditBtn" class="secondary hidden">Cancelar edición</button>
+        </div>
+
+        <p id="message" class="message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-row">
+        <h2>Filtros y reportes</h2>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Ver fecha
+          <input type="date" id="filterFecha" />
+        </label>
+
+        <label>
+          Fecha inicial
+          <input type="date" id="startFecha" />
+        </label>
+
+        <label>
+          Fecha final
+          <input type="date" id="endFecha" />
+        </label>
+
+        <label>
+          Mes del reporte
+          <input type="month" id="filterMes" />
+        </label>
+      </div>
+
+      <div class="actions wrap">
+        <button type="button" id="todayBtn" class="secondary">Hoy</button>
+        <button type="button" id="exportDayBtn" class="secondary">Exportar día a Excel</button>
+        <button type="button" id="exportRangeBtn" class="secondary">Exportar rango a Excel</button>
+        <button type="button" id="exportMonthBtn" class="secondary">Exportar mes a Excel</button>
+        <button type="button" id="backupBtn" class="secondary">Descargar respaldo JSON</button>
+        <label class="file-label">
+          Importar respaldo
+          <input type="file" id="importFile" accept=".json" />
+        </label>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <article class="summary-card">
+        <span>Desayunos</span>
+        <strong id="sumDesayuno">$0.00</strong>
+        <small id="countDesayuno">0 tickets</small>
+      </article>
+
+      <article class="summary-card">
+        <span>Menú</span>
+        <strong id="sumMenu">$0.00</strong>
+        <small id="countMenu">0 tickets</small>
+      </article>
+
+      <article class="summary-card">
+        <span>Combo</span>
+        <strong id="sumCombo">$0.00</strong>
+        <small id="countCombo">0 tickets</small>
+      </article>
+
+      <article class="summary-card">
+        <span>Carta</span>
+        <strong id="sumCarta">$0.00</strong>
+        <small id="countCarta">0 tickets</small>
+      </article>
+
+      <article class="summary-card">
+        <span>Uber</span>
+        <strong id="sumUber">$0.00</strong>
+        <small id="countUber">0 tickets</small>
+      </article>
+
+      <article class="summary-card">
+        <span>Didi</span>
+        <strong id="sumDidi">$0.00</strong>
+        <small id="countDidi">0 tickets</small>
+      </article>
+
+      <article class="summary-card total">
+        <span>Total del día</span>
+        <strong id="sumTotal">$0.00</strong>
+        <small id="countTotal">0 tickets</small>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="section-row">
+        <h2>Tickets de la fecha seleccionada</h2>
+        <span id="selectedDateLabel" class="badge"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Tipo</th>
+              <th>Monto</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card danger-zone">
+      <h2>Administración local</h2>
+      <p>
+        Los datos se guardan en este navegador/dispositivo mediante localStorage.
+        Haz respaldos JSON periódicamente.
+      </p>
+      <button type="button" id="deleteAllBtn" class="danger">Eliminar todos los datos</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
